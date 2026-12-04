@@ -22,7 +22,7 @@ Nothing else is needed: the raw images are downloaded, not committed, and the tw
 
 ## What you need
 
-- Python 3.10 or newer, and Jupyter (or Google Colab, which needs nothing installed).
+- Python 3.9 to 3.12, and Jupyter (or Google Colab, which needs nothing installed). TensorFlow 2.17.0, the version pinned here, supports that range and no newer Python.
 - The packages: `pip install -r requirements.txt`
 - Internet access, to download the dataset.
 - The dataset: Kaggle "Chest X-Ray Images (Pneumonia)" (`paultimothymooney/chest-xray-pneumonia`), 5,856 pediatric chest X-rays, about 73% pneumonia, licence CC BY 4.0. Original data: Kermany et al., Cell 2018. The notebooks fetch it with `kagglehub`, so it is not in the repository. If `kagglehub` asks for credentials, put your Kaggle API token at `~/.kaggle/kaggle.json` (Kaggle account, Create New Token).
@@ -41,20 +41,29 @@ Run the two notebooks in order. Each one is "Run all" from top to bottom; there 
 
 **On Google Colab**
 
-1. Clone the repository: `!git clone https://github.com/eyaddhatem/aie231-pneumonia-xray.git`
-2. Open `notebooks/01_eda.ipynb` in Colab and run all cells. The setup cell adds the repository root to `sys.path`; if you would rather keep the project in Google Drive, uncomment the two Drive lines at the top of that cell and set your own path.
-3. When it finishes, open `notebooks/02_preprocessing.ipynb` and run all cells.
+In a Colab cell, in this order:
+
+```
+!git clone https://github.com/eyaddhatem/aie231-pneumonia-xray.git
+%cd aie231-pneumonia-xray
+!pip -q install -r requirements.txt
+```
+
+Then open `notebooks/01_eda.ipynb` and run all cells, and afterwards `notebooks/02_preprocessing.ipynb` and run all cells.
+
+The setup cell at the top of both notebooks finds the repository root itself: it works from the repo root, from inside `notebooks/`, or from a parent folder that holds the clone (Colab starts you in `/content`, with the clone one level below). It puts the repo root on `sys.path` and moves into `notebooks/`, so `inventory.csv` and `splits.csv` always land next to the notebooks. If you keep the project in Google Drive instead, uncomment the two Drive lines at the top of that cell and set your own path.
 
 **Locally**
 
 ```
 git clone https://github.com/eyaddhatem/aie231-pneumonia-xray.git
 cd aie231-pneumonia-xray
+python -m venv .venv && source .venv/bin/activate    # optional
 pip install -r requirements.txt
 jupyter lab notebooks/01_eda.ipynb
 ```
 
-Run all cells, then do the same with `notebooks/02_preprocessing.ipynb`.
+Run all cells, then do the same with `notebooks/02_preprocessing.ipynb`. The `cd` matters: the setup cell looks in the current folder, its parent and its immediate children for a folder that holds `src/` and `notebooks/`.
 
 ## Milestone 1: problem formulation and EDA (`01_eda.ipynb`)
 
