@@ -2,28 +2,95 @@
 
 Course project for AIE231 Neural Networks, Alamein International University.
 
-## What this project is
-A neural-network system that looks at one chest X-ray of a child and predicts whether it shows pneumonia (NORMAL or PNEUMONIA). The intended user is a clinician or screening nurse who wants a second opinion that does not miss cases. A missed pneumonia case is the costly error, so the main metric is recall on pneumonia, always read together with recall on normal.
+This repository holds **milestone 1 and milestone 2** of the project: understanding the data and building a leak-free preprocessing pipeline. Both are runnable end to end from what is committed here. Model training and evaluation are later milestones and are not part of this repository.
 
-## Dataset
-Kaggle "Chest X-Ray Images (Pneumonia)" (paultimothymooney), licence CC BY 4.0. The original data are by Kermany et al. (2018). It holds 5,856 pediatric chest X-rays from one hospital system, about 73% of them pneumonia.
+## What is here
 
-## Approach
-1. Understand the data: class balance, duplicates, patient overlap, image sizes and pixel statistics.
-2. Prepare the data without leakage: remove duplicate files, build our own patient-grouped, stratified 70/15/15 train/validation/test split, handle class imbalance with class weights, and augment training images only.
-3. Compare simple baselines with neural networks: a small CNN trained from scratch and a pretrained VGG16 fine-tuned on our data.
-4. Tune and run ablations using the validation set only, then evaluate on the test set once at the end.
-5. Analyse the errors and build a small inference demo.
+| Path | What it is |
+|---|---|
+| `README.md` | this file |
+| `requirements.txt` | the packages the two notebooks need, pinned |
+| `configs/base.yaml` | seed, image size, dataset id, split proportions |
+| `data/README.md` | dataset source, licence and download command |
+| `src/data.py` | the code both notebooks import: download, inventory, cleaning, splitting, class weights, `tf.data` pipeline |
+| `notebooks/01_eda.ipynb` | milestone 1: problem formulation and exploratory data analysis |
+| `notebooks/02_preprocessing.ipynb` | milestone 2: cleaning, leak-free split, class weights, scaling, augmentation |
 
-## Team goal
-Build a careful, honest project: every member can explain the whole pipeline, results are reported with their limits, and the test set is never used for tuning. Team role: Eyad Hatem, Project Manager.
+Nothing else is needed: the raw images are downloaded, not committed, and the two CSV files the notebooks produce are generated on the first run.
 
-## Where the project is now
-This repository currently contains Milestones 1 and 2 only:
-- Milestone 1: problem formulation and exploratory data analysis (`notebooks/01_eda.ipynb`).
-- Milestone 2: data engineering and preprocessing (`notebooks/02_preprocessing.ipynb`, `src/data.py`).
+## What you need
 
-The later milestones are being finished and will be added to this repository later.
+- Python 3.10 or newer, and Jupyter (or Google Colab, which needs nothing installed).
+- The packages: `pip install -r requirements.txt`
+- Internet access, to download the dataset.
+- The dataset: Kaggle "Chest X-Ray Images (Pneumonia)" (`paultimothymooney/chest-xray-pneumonia`), 5,856 pediatric chest X-rays, about 73% pneumonia, licence CC BY 4.0. Original data: Kermany et al., Cell 2018. The notebooks fetch it with `kagglehub`, so it is not in the repository. If `kagglehub` asks for credentials, put your Kaggle API token at `~/.kaggle/kaggle.json` (Kaggle account, Create New Token).
 
-## Limitations
-This is a course project, not a diagnostic tool. The data come from one pediatric source, so results may not carry over to adults or other hospitals.
+You can also download the dataset once by hand, from the repository root:
+
+```
+python -m src.data --download
+```
+
+It prints the resolved data folder and the image count per original split and class.
+
+## How to run it
+
+Run the two notebooks in order. Each one is "Run all" from top to bottom; there is nothing to edit.
+
+**On Google Colab**
+
+1. Clone the repository: `!git clone https://github.com/eyaddhatem/aie231-pneumonia-xray.git`
+2. Open `notebooks/01_eda.ipynb` in Colab and run all cells. The setup cell adds the repository root to `sys.path`; if you would rather keep the project in Google Drive, uncomment the two Drive lines at the top of that cell and set your own path.
+3. When it finishes, open `notebooks/02_preprocessing.ipynb` and run all cells.
+
+**Locally**
+
+```
+git clone https://github.com/eyaddhatem/aie231-pneumonia-xray.git
+cd aie231-pneumonia-xray
+pip install -r requirements.txt
+jupyter lab notebooks/01_eda.ipynb
+```
+
+Run all cells, then do the same with `notebooks/02_preprocessing.ipynb`.
+
+## Milestone 1: problem formulation and EDA (`01_eda.ipynb`)
+
+What it does, in order:
+
+1. Downloads the dataset and finds the folder that actually holds `train/`, `test/` and `val/`.
+2. Builds an inventory of every image: path, class, original split, pixel size, colour mode, file size, MD5 of the file bytes, patient id where the file name carries one.
+3. Class distribution per original split, and the majority-class accuracy that comes with it.
+4. Duplicates and patient overlap: identical images, and patients that appear in more than one original split.
+5. Image sizes, aspect ratios and file sizes, per class.
+6. A sample of images per class, looked at by eye.
+7. Pixel brightness and contrast statistics, and the extreme images worth checking.
+8. A findings-to-decisions table that the report reuses.
+
+What it produces: `notebooks/inventory.csv` (one row per image), and the figures and printed tables in the notebook output. The inventory step reads every image header and file bytes, which takes a few minutes; the rest is fast.
+
+Two findings drive everything after it: pneumonia is the majority class, so accuracy alone is misleading and the main metric becomes recall on pneumonia read together with recall on normal; and the official `val/` folder has only 16 images while the official `test/` folder has a different class ratio from `train/`, so milestone 2 builds its own split.
+
+## Milestone 2: data engineering and preprocessing (`02_preprocessing.ipynb`)
+
+What it does, in order:
+
+1. Loads the inventory from milestone 1, or rebuilds it if `inventory.csv` is missing (so this notebook also runs on its own). Saved absolute paths are re-based on the dataset folder of the current session.
+2. Removes exact duplicates, which is what stops the same image sitting in both train and test.
+3. Builds a stratified, grouped 70/15/15 split with seed 42, and runs a leakage check that raises an error if any file, hash or patient appears in two splits.
+4. Measures the imbalance and computes class weights from the training split only.
+5. Shows the resize and scaling decision: every image to 224x224, three channels, pixels kept in [0, 255], with the scaling done inside the model so training and inference preprocess identically.
+6. Shows augmentation on training images only: small rotation, zoom and contrast. No horizontal flip, because a flipped chest X-ray moves the heart to the wrong side.
+7. Builds the three `tf.data` datasets and checks the batch shapes and pixel range.
+
+What it produces: `notebooks/splits.csv` (one row per image with its split), the class weights, the augmentation figure, and the three ready datasets. This is the pipeline the later milestones train on.
+
+## Known limitations, stated up front
+
+- NORMAL file names carry no patient id, so the grouping is exact only for the pneumonia images. This is written into the notebook and the report rather than hidden.
+- The official Kaggle `val/` split is too small to use, so the split here is our own. Numbers from this pipeline are therefore not directly comparable with papers that use the official split.
+- The test split is built here but not looked at: it is untouched until the final evaluation.
+
+## Data and licence
+
+Dataset: Kaggle, `paultimothymooney/chest-xray-pneumonia`, licence CC BY 4.0. Original data: Kermany et al., "Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning", Cell, 2018. No image data is committed to this repository.
