@@ -15,6 +15,8 @@ This repository holds **milestone 1 and milestone 2** of the project: understand
 | `src/data.py` | the code both notebooks import: download, inventory, cleaning, splitting, class weights, `tf.data` pipeline |
 | `notebooks/01_eda.ipynb` | milestone 1: problem formulation and exploratory data analysis |
 | `notebooks/02_preprocessing.ipynb` | milestone 2: cleaning, leak-free split, class weights, scaling, augmentation |
+| `notebooks/README_M1.md` | milestone 1 write-up: the spec bullets answered one by one, with the EDA numbers |
+| `notebooks/README_M2.md` | milestone 2 write-up: the same, for the preprocessing decisions |
 
 Nothing else is needed: the raw images are downloaded, not committed, and the two CSV files the notebooks produce are generated on the first run.
 
