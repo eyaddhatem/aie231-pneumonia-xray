@@ -41,7 +41,9 @@ Run the two notebooks in order. Each one is "Run all" from top to bottom; there 
 
 **On Google Colab**
 
-In a Colab cell, in this order:
+The clone and the package install have to happen inside the same runtime as the notebook you are running. A clone or a `pip install` done in another Colab tab, or in a runtime that has since been recycled, is not guaranteed to exist, and the notebook will fail on the import of `src.data` or on a missing package. Two ways that both work:
+
+*One runtime for both notebooks.* Run these three commands once in a cell:
 
 ```
 !git clone https://github.com/eyaddhatem/aie231-pneumonia-xray.git
@@ -49,7 +51,11 @@ In a Colab cell, in this order:
 !pip -q install -r requirements.txt
 ```
 
-Then open `notebooks/01_eda.ipynb` and run all cells, and afterwards `notebooks/02_preprocessing.ipynb` and run all cells.
+Then open `notebooks/01_eda.ipynb` from the file browser of that same runtime, run all cells, then open `notebooks/02_preprocessing.ipynb` and run all cells. Colab keeps the cloned folder for the life of the session.
+
+*One runtime per notebook.* If you open each notebook in its own runtime, run the same three commands at the top of each one before running the cells, and skip the clone in the second if the folder is already there (just `%cd` into it).
+
+`%cd` matters in both cases, because `pip install -r requirements.txt` looks for the file in the current folder.
 
 The setup cell at the top of both notebooks finds the repository root itself: it works from the repo root, from inside `notebooks/`, or from a parent folder that holds the clone (Colab starts you in `/content`, with the clone one level below). It puts the repo root on `sys.path` and moves into `notebooks/`, so `inventory.csv` and `splits.csv` always land next to the notebooks. If you keep the project in Google Drive instead, uncomment the two Drive lines at the top of that cell and set your own path.
 
