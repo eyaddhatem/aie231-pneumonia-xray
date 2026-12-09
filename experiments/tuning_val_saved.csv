@@ -1,0 +1,7 @@
+model,params,accuracy,recall_pneumonia,recall_normal,f1_pneumonia,macro_f1,auc,train_time_s,notes
+vgg16_ft_lr1e-05_do0.3,14715201,0.960,0.958,0.966,0.972,0.950,0.996,828.6,seed42 val; 3 head epochs then block5 fine-tune
+vgg16_ft_lr3e-05_do0.3,14715201,0.968,0.972,0.957,0.978,0.960,0.995,497.7,seed42 val
+vgg16_ft_lr1e-05_do0.5,14715201,0.970,0.970,0.970,0.979,0.963,0.997,645.3,seed42 val; best by AUC
+vgg16_ft_lr3e-05_do0.5,14715201,0.966,0.962,0.974,0.976,0.957,0.996,626.9,seed42 val
+cnn_bn_lr0.001,28257,0.785,0.992,0.226,0.871,0.616,0.945,294.7,seed42 val; collapsed toward predicting pneumonia
+cnn_bn_lr0.0003,28257,0.899,0.950,0.762,0.932,0.867,0.953,524.2,seed42 val
