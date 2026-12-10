@@ -1,40 +1,46 @@
 # Run time
 
-Two kinds of numbers are kept apart here. **Measured** means a timer ran. **Estimate** means it was worked out from measured numbers and has not been timed on the target machine.
+Target: **the five milestone notebooks together in about 30 minutes on a free Colab T4**, run in order in one session.
+**Measured** means a timer ran. **Planned** means a cap enforced by the code, not yet timed on a T4.
 
-## Measured in the test sandbox (2 CPU cores, no GPU, real image size 224x224, batch 32)
+## How the 30 minutes are kept
 
-One training step, random data, after a warm-up step (`bench` script: `src/models.py` builders):
+1. **Time budget per training run** (`BUDGET_S` in the setup cell). A `TimeBudget` callback stops training when the next epoch would end past the budget; early stopping still restores the best epoch. Every stopped run is marked in the experiment log (`stopped by time budget`) and in the studies table (`budget_hit`).
+2. **Mixed precision for VGG16 on the GPU** (float16 maths on the T4 tensor cores, float32 weights and float32 output). The small CNN stays float32.
+3. **Images decoded once.** Train and validation images are decoded, resized to 224x224 and kept as uint8 (about 700 MB) in RAM and in `work/cache/`; notebooks 4 and 5 load them in under a second instead of decoding the JPEGs again.
+4. **Download and inventory reused** from notebook 1 inside the same session.
+5. Optional heavy paths stay off by default: `FULL_REPRODUCTION` (adds about 3 h 45 min) and `RUN_TEST_EVAL`. The reported test results are the frozen ones.
 
-| Model | Seconds per step | Minutes per epoch (127 steps) |
+## Plan per notebook (Colab T4, one session)
+
+| Notebook | Cap / plan | Where the time goes |
 |---|---|---|
-| Small CNN, width 8 | 0.10 | 0.2 |
-| Small CNN, width 16 (reference) | 0.22 | 0.5 |
-| Small CNN, width 32 | 0.59 | 1.3 |
-| VGG16, frozen base (head only) | 4.39 | 9.3 |
-| VGG16, block5 fine-tuning | 4.50 | 9.5 |
+| 1 Topic settled | 3 to 4 min | download about 1 to 2, inventory and hashing about 1 to 2 |
+| 2 Baselines ready | 4 to 5 min | EDA 1, 64x64 baseline arrays and logistic regression and MLP about 3 |
+| 3 Models training | about 12 min | decode once 1 to 3, CNN at most 3 (180 s), VGG16 frozen at most 2.5 (150 s), VGG16 block5 at most 4 (240 s), plots and saving |
+| 4 Results frozen | 10 to 11 min | section 8b: 9 runs x 60 s budget plus building and predicting; frozen test results, baselines on test, leakage and error analysis about 1 |
+| 5 Final discussion | about 1 min (5 if it must retrain) | load weights, inference timing |
+| **Total** | **about 30 to 33 min** | |
 
-So VGG16 on CPU needs about 10 minutes per epoch, which is why the notebooks say to use a GPU.
-The width ratio (0.45 : 1 : 2.7) is the cost ratio between the three width runs of section 8b on any hardware that is compute-bound.
+A new Colab session between notebooks adds the download again (1 to 2 min) and the image decoding (1 to 3 min).
 
-All five milestone notebooks, run in order on a 135-image synthetic dataset with 64x64 images and 1 to 3 epochs, finish with 0 failed cells (total about 1 minute). That only proves the code paths work; it says nothing about T4 time.
+## Measured here (sandbox: 2 CPU cores, no GPU)
 
-## Estimates for a Colab T4 (not measured by us)
+| What | Result |
+|---|---|
+| JPEG decode + resize to 224, 475 KB X-ray-sized files | 253 images/s, so train + val (4,901) in about 0.3 min (Colab's CPU is slower: plan 1 to 3 min) |
+| uint8 image cache, 4,901 images | 704 MB, saved in 0.4 s, loaded in 0.4 s |
+| one training step, batch 32, 224x224, CPU | CNN width 8 / 16 / 32: 0.10 / 0.22 / 0.59 s; VGG16 frozen 4.39 s; VGG16 block5 4.50 s |
+| time budget callback | stops training as designed (unit test) |
+| mixed-precision VGG16 | 14,715,201 parameters, 7,079,937 trainable after unfreezing, Adam wrapped in a loss-scale optimizer, weights reload into a float32 model with a maximum probability difference of 0.0001 |
+| all five notebooks on a synthetic dataset | 0 failed cells |
 
-Anchors are the times your team measured in the earlier T4 runs: data download 4 min, EDA 1, baselines 4, small CNN about 8 (up to 15 epochs, about 32 s per epoch), VGG16 frozen about 9, VGG16 fine-tuned about 11, and 5 to 14 minutes per tuning run.
+On CPU one VGG16 epoch takes about 9.5 minutes, so **the 30 minutes need the T4**.
 
-| Notebook | Estimate | What takes the time |
-|---|---|---|
-| 1 Topic settled | 5 to 8 min | download, one pass over 5,856 images |
-| 2 Baselines ready | about 10 min | EDA 1, baselines 4; the inventory is reused from notebook 1 |
-| 3 Models training | about 30 min | CNN 8, VGG16 frozen 9, VGG16 fine-tuned 11 |
-| 4 Results frozen, default | 45 to 70 min | section 8b: 9 runs x at most 10 epochs x about 32 s, worst case 48 min, plus batch size 16 overhead |
-| 4 with `FULL_REPRODUCTION = True` | add about 3 h 45 min | 6 tuning and 12 ablation runs live |
-| 5 Final discussion | 2 min (13 min if it must train the model) | |
-| **All five, default** | **about 1 h 45 min to 2 h 15 min** | |
+## Trade-off to state in the report
 
-The spec limit is one training run under 30 minutes on a free Colab GPU: every single run above is under 15 minutes.
+The budgets can stop a run earlier than the reported recipe (8 + 8 VGG16 epochs, 15 CNN epochs). The live validation numbers of notebook 3 can then be slightly lower than the earlier runs. The reported test results do not change: they come from the frozen predictions in `experiments/`.
 
-## How to replace the estimates with measurements
+## Replace the plan with measurements
 
-The last cell of every notebook prints how long that notebook took and appends a row to `experiments/runtimes.csv` (notebook, minutes, GPU yes or no, date, author). Run the five notebooks once on a T4, then copy the real minutes into the table above.
+The last cell of every notebook prints its minutes and appends them to `experiments/runtimes.csv`. After the first T4 run, copy the real numbers into the table above.

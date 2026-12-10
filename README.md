@@ -25,13 +25,13 @@ This repository follows the five checkpoints of the course spec (section 5): **T
 
 | # | Checkpoint (spec section 5) | Notebook | T4 estimate |
 |---|---|---|---|
-| 1 | Topic settled | `AIE231_Notebook_1_Topic_settled` | 5 to 8 min |
-| 2 | Baselines ready | `AIE231_Notebook_2_Baselines_ready` | about 10 min |
-| 3 | Models training | `AIE231_Notebook_3_Models_training` | about 30 min |
-| 4 | Results frozen | `AIE231_Notebook_4_Results_frozen` | 45 to 70 min |
-| 5 | Final discussion | `AIE231_Notebook_5_Final_discussion` | 2 to 13 min |
+| 1 | Topic settled | `AIE231_Notebook_1_Topic_settled` | 3 to 4 min |
+| 2 | Baselines ready | `AIE231_Notebook_2_Baselines_ready` | 4 to 5 min |
+| 3 | Models training | `AIE231_Notebook_3_Models_training` | about 12 min |
+| 4 | Results frozen | `AIE231_Notebook_4_Results_frozen` | 10 to 11 min |
+| 5 | Final discussion | `AIE231_Notebook_5_Final_discussion` | about 1 min |
 
-Run them in order in one Colab session (Runtime > T4 GPU > Run all), or upload the `aie231_handoff_*.zip` the previous notebook downloads. Every member sets `AUTHOR` in the setup cell. The times are estimates until someone runs them on a T4: see `docs/RUNTIME.md`.
+Run them in order in one Colab session (Runtime > T4 GPU > Run all), or upload the `aie231_handoff_*.zip` the previous notebook downloads. Every member sets `AUTHOR` in the setup cell. All five together are planned at **about 30 minutes on a T4**: every training run has a time budget, VGG16 uses mixed precision, and the images are decoded once. These are caps, not yet T4 measurements: see `docs/RUNTIME.md`.
 
 ## Status
 
