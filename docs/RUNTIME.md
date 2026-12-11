@@ -16,8 +16,8 @@ Target: **the five milestone notebooks together in about 30 minutes on a free Co
 | Notebook | Cap / plan | Where the time goes |
 |---|---|---|
 | 1 Topic settled | 3 to 4 min | download about 1 to 2, inventory and hashing about 1 to 2 |
-| 2 Baselines ready | 4 to 5 min | EDA 1, 64x64 baseline arrays and logistic regression and MLP about 3 |
-| 3 Models training | about 12 min | decode once 1 to 3, CNN at most 3 (180 s), VGG16 frozen at most 2.5 (150 s), VGG16 block5 at most 4 (240 s), plots and saving |
+| 2 Baselines ready | 5 to 7 min | EDA 1, 64x64 baseline arrays and logistic regression and MLP about 3, train and validation images decoded once 1 to 3 (cached for notebooks 3 to 5) |
+| 3 Models training | about 10 min | images from the cache, CNN at most 3 (180 s), VGG16 frozen at most 2.5 (150 s), VGG16 block5 at most 4 (240 s), plots and saving |
 | 4 Results frozen | 10 to 11 min | section 8b: 9 runs x 60 s budget plus building and predicting; frozen test results, baselines on test, leakage and error analysis about 1 |
 | 5 Final discussion | about 1 min (5 if it must retrain) | load weights, inference timing |
 | **Total** | **about 30 to 33 min** | |

@@ -26,8 +26,8 @@ This repository follows the five checkpoints of the course spec (section 5): **T
 | # | Checkpoint (spec section 5) | Notebook | T4 estimate |
 |---|---|---|---|
 | 1 | Topic settled | `AIE231_Notebook_1_Topic_settled` | 3 to 4 min |
-| 2 | Baselines ready | `AIE231_Notebook_2_Baselines_ready` | 4 to 5 min |
-| 3 | Models training | `AIE231_Notebook_3_Models_training` | about 12 min |
+| 2 | Baselines ready | `AIE231_Notebook_2_Baselines_ready` | 5 to 7 min |
+| 3 | Models training | `AIE231_Notebook_3_Models_training` | about 10 min |
 | 4 | Results frozen | `AIE231_Notebook_4_Results_frozen` | 10 to 11 min |
 | 5 | Final discussion | `AIE231_Notebook_5_Final_discussion` | about 1 min |
 
