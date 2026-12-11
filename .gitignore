@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+work/
+models/*.h5
+*.weights.h5
+notebooks/inventory.csv
+notebooks/splits.csv
+.DS_Store

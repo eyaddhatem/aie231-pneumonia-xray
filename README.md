@@ -2,23 +2,41 @@
 
 Course project for AIE231 Neural Networks, Alamein International University.
 
-This repository holds **milestone 1 and milestone 2** of the project: understanding the data and building a leak-free preprocessing pipeline. Both are runnable end to end from what is committed here. Model training and evaluation are later milestones and are not part of this repository.
+This repository follows the five checkpoints of the course spec (section 5): **Topic settled, Baselines ready, Models training, Results frozen, Final discussion**. The code is split the same way. Nothing here is a diagnostic tool.
 
 ## What is here
 
 | Path | What it is |
 |---|---|
-| `README.md` | this file |
-| `requirements.txt` | the packages the two notebooks need, pinned |
-| `configs/base.yaml` | seed, image size, dataset id, split proportions |
-| `data/README.md` | dataset source, licence and download command |
-| `src/data.py` | the code both notebooks import: download, inventory, cleaning, splitting, class weights, `tf.data` pipeline |
-| `notebooks/01_eda.ipynb` | milestone 1: problem formulation and exploratory data analysis |
-| `notebooks/02_preprocessing.ipynb` | milestone 2: cleaning, leak-free split, class weights, scaling, augmentation |
-| `notebooks/README_M1.md` | milestone 1 write-up: the spec bullets answered one by one, with the EDA numbers |
-| `notebooks/README_M2.md` | milestone 2 write-up: the same, for the preprocessing decisions |
+| `src/data.py` | download, inventory, cleaning, leak-free split, class weights, `tf.data` pipeline, NORMAL case-key leakage report |
+| `src/metrics.py` | `binary_metrics` (recall on both classes, F1, AUC, counts) |
+| `src/tracking.py` | `log_run`: one row per experiment in a CSV |
+| `src/models.py` | small CNN, VGG16 transfer model, `unfreeze_last_block`, hand parameter counts (`layer_table`) |
+| `src/predict.py` | one image in, probability and decision out (`python -m src.predict image.jpeg`) |
+| `notebooks/01_eda.ipynb`, `notebooks/02_preprocessing.ipynb` | milestone 1 and 2 notebooks that import from `src/` |
+| `notebooks/milestones/AIE231_Notebook_1_...` to `_5_...` | five self-contained Colab notebooks, one per spec checkpoint (see below) |
+| `notebooks/milestones/AIE231_full_project_fixed_single_notebook.ipynb` | the same work in one notebook |
+| `experiments/` | frozen test probabilities and saved tuning and ablation tables (`experiments/README.md`) |
+| `tests/` | fast checks: `python -m pytest -q` (no dataset, no GPU) |
+| `docs/milestones/` | one PDF per checkpoint: spec wording, evidence, open items |
+| `docs/RUNTIME.md`, `docs/BUGS_FIXED.md` | measured and estimated run times; bugs found by running the code |
 
-Nothing else is needed: the raw images are downloaded, not committed, and the two CSV files the notebooks produce are generated on the first run.
+## The five checkpoints and their notebooks
+
+| # | Checkpoint (spec section 5) | Notebook | T4 estimate |
+|---|---|---|---|
+| 1 | Topic settled | `AIE231_Notebook_1_Topic_settled` | 3 to 4 min |
+| 2 | Baselines ready | `AIE231_Notebook_2_Baselines_ready` | 4 to 5 min |
+| 3 | Models training | `AIE231_Notebook_3_Models_training` | about 12 min |
+| 4 | Results frozen | `AIE231_Notebook_4_Results_frozen` | 10 to 11 min |
+| 5 | Final discussion | `AIE231_Notebook_5_Final_discussion` | about 1 min |
+
+Run them in order in one Colab session (Runtime > T4 GPU > Run all), or upload the `aie231_handoff_*.zip` the previous notebook downloads. Every member sets `AUTHOR` in the setup cell. All five together are planned at **about 30 minutes on a T4**: every training run has a time budget, VGG16 uses mixed precision, and the images are decoded once. These are caps, not yet T4 measurements: see `docs/RUNTIME.md`.
+
+## Status
+
+Tested: all helper code and the five notebooks run end to end on a small synthetic dataset (0 failed cells); `python -m pytest -q` passes; the report's final test numbers reproduce from `experiments/`.
+Not yet done by the team: a run on the real data on a T4 (times, section 8b studies, baselines on the test set, leakage sensitivity), the architecture drawings, the demo app and recording, `report/` (PDF), slides, commits from every member, the contribution table, the AI-use paragraph, tag `v1.0`.
 
 ## What you need
 
@@ -111,3 +129,7 @@ What it produces: `notebooks/splits.csv` (one row per image with its split), the
 ## Data and licence
 
 Dataset: Kaggle, `paultimothymooney/chest-xray-pneumonia`, licence CC BY 4.0. Original data: Kermany et al., "Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning", Cell, 2018. No image data is committed to this repository.
+
+## AI-tool use
+
+An AI assistant (Claude) was used to review the code, find the bugs listed in `docs/BUGS_FIXED.md`, write the tests, and draft the milestone documents. The team must read this paragraph and confirm or edit it before the report is submitted.
