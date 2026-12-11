@@ -2,23 +2,31 @@
 
 Course project for AIE231 Neural Networks, Alamein International University.
 
-This repository holds **milestone 1 and milestone 2** of the project: understanding the data and building a leak-free preprocessing pipeline. Both are runnable end to end from what is committed here. Model training and evaluation are later milestones and are not part of this repository.
+This repository holds **milestone 1 and milestone 2** of the five checkpoints in the course spec (section 5):
+
+| # | Checkpoint (spec wording) | Notebook | Planned time on a Colab T4 |
+|---|---|---|---|
+| 1 | **Topic settled**: problem and dataset chosen and checked against the criteria, primary metric fixed, roles assigned, repository created | `notebooks/milestone_1_topic_settled.ipynb` | 3 to 4 min |
+| 2 | **Baselines ready**: EDA finished, preprocessing pipeline with leak-free splits, both baselines measured | `notebooks/milestone_2_baselines_ready.ipynb` | 5 to 7 min |
+
+Both notebooks are self-contained: open one in Colab (Runtime > Change runtime type > T4 GPU), then Runtime > Run all. Run them in the same session so notebook 2 reuses the download and the inventory. The times are plans; the last cell of each notebook prints the real minutes (see `docs/RUNTIME.md`). Model training, tuning, test evaluation and the demo are milestones 3 to 5 and are not in this repository yet.
 
 ## What is here
 
 | Path | What it is |
 |---|---|
-| `README.md` | this file |
-| `requirements.txt` | the packages the two notebooks need, pinned |
-| `configs/base.yaml` | seed, image size, dataset id, split proportions |
-| `data/README.md` | dataset source, licence and download command |
-| `src/data.py` | the code both notebooks import: download, inventory, cleaning, splitting, class weights, `tf.data` pipeline |
-| `notebooks/01_eda.ipynb` | milestone 1: problem formulation and exploratory data analysis |
-| `notebooks/02_preprocessing.ipynb` | milestone 2: cleaning, leak-free split, class weights, scaling, augmentation |
-| `notebooks/README_M1.md` | milestone 1 write-up: the spec bullets answered one by one, with the EDA numbers |
-| `notebooks/README_M2.md` | milestone 2 write-up: the same, for the preprocessing decisions |
+| `notebooks/milestone_1_topic_settled.ipynb` | milestone 1: problem and metric, dataset checked against the spec criteria, roles and repository checklist |
+| `notebooks/milestone_2_baselines_ready.ipynb` | milestone 2: EDA, cleaning, stratified patient-grouped 70/15/15 split with a leakage check, class weights, `tf.data` pipeline with augmentation, majority / logistic regression / MLP baselines on validation |
+| `docs/milestones/AIE231_Milestone_1_Topic_settled.pdf`, `..._2_Baselines_ready.pdf` | each checkpoint against the spec: evidence, status, open items |
+| `docs/RUNTIME.md` | planned and measured run time |
+| `notebooks/01_eda.ipynb`, `notebooks/02_preprocessing.ipynb` | the earlier, more detailed EDA and preprocessing notebooks that import from `src/` (both belong to milestone 2 in the five-checkpoint plan) |
+| `notebooks/README_M1.md`, `notebooks/README_M2.md` | the earlier write-ups of the EDA and the preprocessing decisions |
+| `src/data.py` | download, inventory, cleaning, splitting, class weights, `tf.data` pipeline (used by the two earlier notebooks) |
+| `requirements.txt`, `configs/base.yaml`, `data/README.md` | pinned packages, settings, dataset source and licence |
 
-Nothing else is needed: the raw images are downloaded, not committed, and the two CSV files the notebooks produce are generated on the first run.
+Nothing else is needed: the raw images are downloaded, not committed.
+
+The rest of this file explains how to run the two earlier notebooks (`01_eda`, `02_preprocessing`) from a clone.
 
 ## What you need
 
