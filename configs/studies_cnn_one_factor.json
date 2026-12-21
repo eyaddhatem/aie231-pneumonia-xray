@@ -1,0 +1,36 @@
+{
+  "experiment": "One-factor-at-a-time studies (notebook M4a section 8b), small CNN, validation only",
+  "reference": {
+    "optimizer": "adam",
+    "lr": 0.001,
+    "batch_size": 32,
+    "width": 16,
+    "dropout": 0.3
+  },
+  "vary": {
+    "learning_rate": [
+      0.0003,
+      0.001,
+      0.003
+    ],
+    "batch_size": [
+      16,
+      32,
+      64
+    ],
+    "optimizer": [
+      "sgd lr 1e-2",
+      "sgd_momentum 0.9 lr 1e-2",
+      "adam lr 1e-3"
+    ],
+    "width": [
+      8,
+      16,
+      32
+    ]
+  },
+  "max_epochs": 10,
+  "early_stopping_patience": 3,
+  "seed": 42,
+  "results": "experiments/studies_val.csv (written by notebook M4a)"
+}

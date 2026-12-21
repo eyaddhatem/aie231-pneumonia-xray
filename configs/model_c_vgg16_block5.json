@@ -1,0 +1,13 @@
+{
+  "experiment": "Model C: VGG16 block5 fine-tuned, continued from Model B (notebook M3)",
+  "model": "vgg16_finetune_block5",
+  "dropout": 0.3,
+  "optimizer": "adam",
+  "lr": 1e-05,
+  "batch_size": 32,
+  "max_epochs": 8,
+  "early_stopping_patience": 3,
+  "class_weights": true,
+  "seed": 42,
+  "trainable_params": 7079937
+}

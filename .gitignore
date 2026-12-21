@@ -1,6 +1,12 @@
 __pycache__/
-*.pyc
-.ipynb_checkpoints/
+*.py[cod]
+.venv/
+data/chest_xray/
+*.keras
+.pytest_cache/
+# generated locally, not committed
+hf_space/
+models/optimized/
+models/*.h5
+experiments/inventory.csv
 work/
-notebooks/inventory.csv
-notebooks/splits.csv

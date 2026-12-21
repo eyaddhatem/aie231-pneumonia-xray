@@ -1,0 +1,23 @@
+{
+  "experiment": "Ablations (notebook M4a section 9): remove one ingredient of the full recipe, validation only",
+  "full": {
+    "augment": true,
+    "class_weights": true,
+    "dropout": 0.5,
+    "finetune": true,
+    "pretrained": true
+  },
+  "ablations": [
+    "no_augmentation",
+    "no_class_weights",
+    "no_dropout",
+    "no_finetuning",
+    "no_pretraining"
+  ],
+  "seeds": [
+    42,
+    7
+  ],
+  "threshold": 0.5,
+  "results": "experiments/ablations_val.csv"
+}

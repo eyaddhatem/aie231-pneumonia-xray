@@ -1,0 +1,23 @@
+{
+  "experiment": "Model A: custom CNN from scratch (notebook M3, GradientTape loop)",
+  "model": "cnn_small",
+  "filters": [
+    16,
+    32,
+    64
+  ],
+  "kernel": 3,
+  "padding": "same",
+  "pooling": "max 2x2",
+  "dense_units": 64,
+  "dropout": 0.3,
+  "optimizer": "adam",
+  "lr": 0.001,
+  "batch_size": 32,
+  "max_epochs": 15,
+  "early_stopping_patience": 3,
+  "class_weights": true,
+  "augmentation": "rotation 0.04, zoom 0.1, contrast 0.15",
+  "seed": 42,
+  "params": 27809
+}

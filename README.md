@@ -1,121 +1,100 @@
-# Pneumonia detection from pediatric chest X-rays
+# AIE231 Neural Networks: Chest X-ray pneumonia classification
 
-Course project for AIE231 Neural Networks, Alamein International University.
+Binary classification of paediatric chest X-rays as **NORMAL** or **PNEUMONIA** with a custom CNN, a frozen VGG16 and a block5 fine-tuned VGG16, following the AIE231 course project specification (`docs/`).
 
-This repository holds **milestone 1 and milestone 2** of the five checkpoints in the course spec (section 5):
+> **Educational course project. Not a medical device; do not use it for diagnosis.**
 
-| # | Checkpoint (spec wording) | Notebook | Planned time on a Colab T4 |
-|---|---|---|---|
-| 1 | **Topic settled**: problem and dataset chosen and checked against the criteria, primary metric fixed, roles assigned, repository created | `notebooks/milestone_1_topic_settled.ipynb` | 3 to 4 min |
-| 2 | **Baselines ready**: EDA finished, preprocessing pipeline with leak-free splits, both baselines measured | `notebooks/milestone_2_baselines_ready.ipynb` | 5 to 7 min |
+## Problem and metric
+A missed pneumonia (false negative) is the costly error, so the **primary metric is recall on pneumonia**, always reported next to recall on normal, macro-F1 and AUC. A model that always answers “pneumonia” reaches 0.730 accuracy with recall on normal 0.000, which is why accuracy alone is not used. Input 224×224×3, one sigmoid output, weighted binary cross-entropy.
 
-Both notebooks are self-contained: open one in Colab (Runtime > Change runtime type > T4 GPU), then Runtime > Run all. Run them in the same session so notebook 2 reuses the download and the inventory. The times are plans; the last cell of each notebook prints the real minutes (see `docs/RUNTIME.md`). Model training, tuning, test evaluation and the demo are milestones 3 to 5 and are not in this repository yet.
+## Data
+Chest X-Ray Images (Pneumonia), Kermany et al., *Cell* 2018; Mendeley Data v2, CC BY 4.0; Kaggle mirror `paultimothymooney/chest-xray-pneumonia`. 5,856 images (1,583 normal, 4,273 pneumonia). 32 duplicate files removed; stratified, patient-grouped 70/15/15 split with seed 42 (4,031 / 870 / 923). The data is **not** in this folder (1.2 GB): every notebook downloads it with `kagglehub`. See `data/README.md`.
 
-## What is here
+## Results (held-out test, 923 images, final recipe, seeds 42 / 7 / 123)
 
-| Path | What it is |
+| Model | Threshold | Recall pneumonia | Recall normal | Macro-F1 | AUC |
+|---|---|---:|---:|---:|---:|
+| VGG16 block5 fine-tuned, mean ± SD of 3 single models | 0.5 | 0.920 ± 0.027 | 0.980 ± 0.009 | 0.920 ± 0.020 | 0.989 |
+| VGG16 block5 fine-tuned, mean ± SD of 3 single models | **0.15** (fixed on validation) | **0.968 ± 0.018** | 0.923 ± 0.041 | 0.943 ± 0.007 | 0.989 |
+| 3-seed ensemble (a different predictor) | 0.15 | 0.977 | 0.915 | 0.948 | 0.990 |
+| Majority-class baseline | 0.5 | 1.000 | 0.000 | 0.427 | n/a |
+| Logistic regression (64×64 grey pixels) | 0.5 | 0.968 | 0.889 | 0.931 | 0.982 |
+| One-hidden-layer MLP (64×64 grey pixels) | 0.5 | 0.970 | 0.906 | 0.939 | 0.984 |
+
+Validation baselines: majority accuracy 0.730; logistic regression macro-F1 0.934; one-hidden-layer MLP macro-F1 0.940 (`python -m src.baselines` reproduces these and the test rows above; `experiments/baselines.csv`).
+
+**Reading the baselines honestly.** On this dataset the simple baselines are strong: a one-hidden-layer MLP on 64×64 pixels already reaches 0.970 recall on pneumonia at threshold 0.5. VGG16 is better on ranking (AUC 0.989 vs 0.984) and, at its operating threshold 0.15, on recall on normal (0.923 vs 0.906) and macro-F1 (0.943 vs 0.939) at the same recall on pneumonia, but the margins are small. Likely reasons: pneumonia shows as large, low-frequency opacities that survive down-sampling, and the patient-level split cannot group NORMAL images (see the leakage-sensitivity check in M4b, section 10c).
+
+**Reproduce the test table with one command:** `python -m src.evaluate`. It recomputes every number above from the frozen test probabilities in `experiments/frozen_test_predictions.csv` (3 seeds, 923 images), so the test images are not predicted again, and it writes `experiments/test_results_*.csv`, `experiments/error_analysis.csv` and the ROC/confusion figure. A unit test checks these numbers on every push.
+
+Dataset: <https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia> (original: <https://data.mendeley.com/datasets/rscbjbr9sj/2>).
+
+## Folder map
+
+| Folder | Contents |
 |---|---|
-| `notebooks/milestone_1_topic_settled.ipynb` | milestone 1: problem and metric, dataset checked against the spec criteria, roles and repository checklist |
-| `notebooks/milestone_2_baselines_ready.ipynb` | milestone 2: EDA, cleaning, stratified patient-grouped 70/15/15 split with a leakage check, class weights, `tf.data` pipeline with augmentation, majority / logistic regression / MLP baselines on validation |
-| `docs/milestones/AIE231_Milestone_1_Topic_settled.pdf`, `..._2_Baselines_ready.pdf` | each checkpoint against the spec: evidence, status, open items |
-| `docs/RUNTIME.md` | planned and measured run time |
-| `notebooks/01_eda.ipynb`, `notebooks/02_preprocessing.ipynb` | the earlier, more detailed EDA and preprocessing notebooks that import from `src/` (both belong to milestone 2 in the five-checkpoint plan) |
-| `notebooks/README_M1.md`, `notebooks/README_M2.md` | the earlier write-ups of the EDA and the preprocessing decisions |
-| `src/data.py` | download, inventory, cleaning, splitting, class weights, `tf.data` pipeline (used by the two earlier notebooks) |
-| `requirements.txt`, `configs/base.yaml`, `data/README.md` | pinned packages, settings, dataset source and licence |
+| `notebooks/` | The 8 notebooks to run, in order: M1, M2, M3, **M4a, M4b, M5a, M5b**, Bonus. They import all project code from `src/` (in Colab they clone this repository first) |
+| `data/` | `download.py` (downloads the dataset) and a README; no images in git |
+| `src/` | `data.py` (loading, cleaning, leak-free split, tf.data), `models.py` (builders, hand parameter counts), `train.py` (training entry point, GradientTape step, early stopping, logging), `baselines.py` (majority, logistic regression and MLP baselines), `evaluate.py` (test metrics, ROC, confusion matrix, error analysis), `predict.py` (single inference entry point), `metrics.py`, `explog.py` (experiment log), `optimize.py` (bonus B1: TFLite size and speed) |
+| `app/` | `app.py`, the Gradio live demo on top of `src/predict.py`; `web/` the public in-browser demo (bonus B3, live at <https://huggingface.co/spaces/eyaddhatem/aie231-pneumonia-demo>); `make_space.py` builds a Gradio Space folder |
+| `tests/` + `.github/workflows/` | 22 pytest unit tests and the GitHub Actions workflow (bonus B2) |
+| `configs/` | One file per experiment: `model_a_cnn`, `model_b_vgg16_frozen`, `model_c_vgg16_block5`, `tuning_vgg16_finetune`, `studies_cnn_one_factor`, `ablations_vgg16`, and `final_recipe` (frozen on validation in M4a) |
+| `experiments/` | Saved results: `frozen_test_predictions.csv` (test probabilities, 3 seeds), `tuning_val.csv`, `ablations_val.csv`; the notebooks and `src/` add the experiment log, studies, test results and error analysis |
+| `models/` | `vgg16_inference.weights.h5` (58.9 MB, weights only): the demo model, a retrain of seed 42 with `python -m src.train --seeds 42` on a Colab T4 (validation: recall pneumonia 0.970, recall normal 0.894, AUC 0.983). Notebook M5a also writes this file |
+| `report/` | Final presentation (PDF) and speaker notes; put `report.pdf` here |
+| `docs/` | The course project specification; `docs/milestones/` holds one review PDF per milestone (M1, M2, M3, 4a, 4b, 5a, 5b) |
 
-Nothing else is needed: the raw images are downloaded, not committed.
+## How to run (Google Colab, T4 GPU)
+Runtime › Change runtime type › T4 GPU, then Runtime › Run all. Set `AUTHOR = 'your name'` in the first code cell. Each notebook downloads an `aie231_handoff_*.zip`; upload it when a later notebook asks.
 
-The rest of this file explains how to run the two earlier notebooks (`01_eda`, `02_preprocessing`) from a clone.
+| Step | Notebook | Time | Needs |
+|---|---|---|---|
+| 1 | `AIE231_M1_Topic_settled` | 5–8 min | nothing |
+| 2 | `AIE231_M2_Baselines_ready` | ~10 min | nothing |
+| 3 | `AIE231_M3_Models_training` | ~30 min | nothing |
+| 4a | `AIE231_M4a_Tuning_and_ablations` | 40–60 min | nothing (validation only) |
+| 4b | `AIE231_M4b_Test_evaluation_and_error_analysis` | ~5 min | m4a + m2 zips (test set, once) |
+| 5a | `AIE231_M5a_Inference_pipeline` | 2–13 min | m3 zip |
+| 5b | `AIE231_M5b_Repository_demo_submission` | ~3 min | m5a zip |
+| Bonus | `AIE231_Bonus` (optional) | 15–25 min | m5a zip, same session as 5b |
 
-## What you need
+**Test-set discipline:** M4a chooses on validation only and writes `configs/final_recipe.json`; M4b reads the test set once and cannot change any choice. The Bonus notebook uses validation only and changes no required result.
 
-- Python 3.9 to 3.12, and Jupyter (or Google Colab, which needs nothing installed). TensorFlow 2.17.0, the version pinned here, supports that range and no newer Python.
-- The packages: `pip install -r requirements.txt`
-- Internet access, to download the dataset.
-- The dataset: Kaggle "Chest X-Ray Images (Pneumonia)" (`paultimothymooney/chest-xray-pneumonia`), 5,856 pediatric chest X-rays, about 73% pneumonia, licence CC BY 4.0. Original data: Kermany et al., Cell 2018. The notebooks fetch it with `kagglehub`, so it is not in the repository. If `kagglehub` asks for credentials, put your Kaggle API token at `~/.kaggle/kaggle.json` (Kaggle account, Create New Token).
+## Run the code locally
 
-You can also download the dataset once by hand, from the repository root:
+Python 3.12. Run every command from the repository root.
 
-```
-python -m src.data --download
-```
-
-It prints the resolved data folder and the image count per original split and class.
-
-## How to run it
-
-Run the two notebooks in order. Each one is "Run all" from top to bottom; there is nothing to edit.
-
-**On Google Colab**
-
-The clone and the package install have to happen inside the same runtime as the notebook you are running. A clone or a `pip install` done in another Colab tab, or in a runtime that has since been recycled, is not guaranteed to exist, and the notebook will fail on the import of `src.data` or on a missing package. Two ways that both work:
-
-*One runtime for both notebooks.* Run these three commands once in a cell:
-
-```
-!git clone https://github.com/eyaddhatem/aie231-pneumonia-xray.git
-%cd aie231-pneumonia-xray
-!pip -q install -r requirements.txt
+```bash
+python -m pip install -r requirements.txt
+python -m pytest -q                                   # 22 unit tests, no dataset needed
+python -m src.evaluate                                # reproduce the final test table (frozen predictions)
+python -m src.train --author "Your Name"              # train the final recipe, 3 seeds (GPU; downloads the data)
+python -m src.train --author "Your Name" --predict-test && python -m src.evaluate --frozen experiments/reproduced_test_predictions.csv
+python -m src.predict path/to/xray.jpeg               # needs models/vgg16_inference.weights.h5 from M5a
+python app/app.py                                     # Gradio demo
 ```
 
-Then open `notebooks/01_eda.ipynb` from the file browser of that same runtime, run all cells, then open `notebooks/02_preprocessing.ipynb` and run all cells. Colab keeps the cloned folder for the life of the session.
+## Bonus work (spec section 7)
 
-*One runtime per notebook.* If you open each notebook in its own runtime, run the same three commands at the top of each one before running the cells, and skip the clone in the second if the folder is already there (just `%cd` into it).
+| Item | What | Command / evidence |
+|---|---|---|
+| B1 | Model-size and speed optimization: TFLite float32, dynamic-range int8, float16 and full int8, measured on validation (size, CPU ms per image, AUC, recall, identical decisions) with a decision rule fixed before the run | `python -m src.optimize` → `experiments/bonus_size_speed.csv` (also the Bonus notebook). Result on 200 stratified validation images, laptop CPU: dynamic-range int8 is **14.8 MB instead of 58.9 MB (3.98× smaller) and 557 ms vs 1,644 ms per image**, AUC 0.9795 vs 0.9793, **100% identical decisions** at threshold 0.15; it meets the rule and is the chosen variant |
+| B2 | Unit tests with continuous integration: 22 pytest tests, including regression tests for the block5 trainable count, Dropout at inference and the README test numbers | `python -m pytest -q`; GitHub Actions on every push and pull request |
+| B3 | Deployed public demo: **<https://huggingface.co/spaces/eyaddhatem/aie231-pneumonia-demo>**. A static web page (`app/web/index.html`) runs the model in the visitor's browser with ONNX Runtime Web (images never leave the device), with four example X-rays, two of them known test-set failures. Checked: the browser gives the same probabilities as Keras (0.987, 0.003, 0.970, 0.004 on the four examples) | `app/web/`; the ONNX model was converted from the trained Keras weights with `tf2onnx` (opset 17) and checked against Keras before upload. The Gradio Space route (`app/make_space.py`) now needs a paid Hugging Face plan, so the free static Space is used |
+| B4 | Second dataset for generalization | not done, not claimed |
 
-`%cd` matters in both cases, because `pip install -r requirements.txt` looks for the file in the current folder.
+## Team
 
-The setup cell at the top of both notebooks finds the repository root itself: it works from the repo root, from inside `notebooks/`, or from a parent folder that holds the clone (Colab starts you in `/content`, with the clone one level below). It puts the repo root on `sys.path` and moves into `notebooks/`, so `inventory.csv` and `splits.csv` always land next to the notebooks. If you keep the project in Google Drive instead, uncomment the two Drive lines at the top of that cell and set your own path.
+| Role (team of five: roles 1 and 3 merged) | Member | Files | Experiments |
+|---|---|---|---|
+| Tech Lead + Baselines and EDA | [name] | configs, `src/train.py`, M1, M2 | 3-seed final model |
+| Data Engineer | [name] | `src/data.py` | augmentation and class-weight ablations |
+| Model Architect | [name] | `src/models.py`, M3 | architecture ablations, GradientTape |
+| Experimentation Engineer | [name] | M4a, `src/explog.py` | learning-rate, batch-size, optimizer studies |
+| Evaluation and Deployment | [name] | M4b, M5a, M5b, `src/evaluate.py`, `src/predict.py`, `src/optimize.py`, `app/` | test evaluation, error analysis, demo, bonus |
 
-**Locally**
-
-```
-git clone https://github.com/eyaddhatem/aie231-pneumonia-xray.git
-cd aie231-pneumonia-xray
-python -m venv .venv && source .venv/bin/activate    # optional
-pip install -r requirements.txt
-jupyter lab notebooks/01_eda.ipynb
-```
-
-Run all cells, then do the same with `notebooks/02_preprocessing.ipynb`. The `cd` matters: the setup cell looks in the current folder, its parent and its immediate children for a folder that holds `src/` and `notebooks/`.
-
-## Milestone 1: problem formulation and EDA (`01_eda.ipynb`)
-
-What it does, in order:
-
-1. Downloads the dataset and finds the folder that actually holds `train/`, `test/` and `val/`.
-2. Builds an inventory of every image: path, class, original split, pixel size, colour mode, file size, MD5 of the file bytes, patient id where the file name carries one.
-3. Class distribution per original split, and the majority-class accuracy that comes with it.
-4. Duplicates and patient overlap: identical images, and patients that appear in more than one original split.
-5. Image sizes, aspect ratios and file sizes, per class.
-6. A sample of images per class, looked at by eye.
-7. Pixel brightness and contrast statistics, and the extreme images worth checking.
-8. A findings-to-decisions table that the report reuses.
-
-What it produces: `notebooks/inventory.csv` (one row per image), and the figures and printed tables in the notebook output. The inventory step reads every image header and file bytes, which takes a few minutes; the rest is fast.
-
-Two findings drive everything after it: pneumonia is the majority class, so accuracy alone is misleading and the main metric becomes recall on pneumonia read together with recall on normal; and the official `val/` folder has only 16 images while the official `test/` folder has a different class ratio from `train/`, so milestone 2 builds its own split.
-
-## Milestone 2: data engineering and preprocessing (`02_preprocessing.ipynb`)
-
-What it does, in order:
-
-1. Loads the inventory from milestone 1, or rebuilds it if `inventory.csv` is missing (so this notebook also runs on its own). Saved absolute paths are re-based on the dataset folder of the current session.
-2. Removes exact duplicates, which is what stops the same image sitting in both train and test.
-3. Builds a stratified, grouped 70/15/15 split with seed 42, and runs a leakage check that raises an error if any file, hash or patient appears in two splits.
-4. Measures the imbalance and computes class weights from the training split only.
-5. Shows the resize and scaling decision: every image to 224x224, three channels, pixels kept in [0, 255], with the scaling done inside the model so training and inference preprocess identically.
-6. Shows augmentation on training images only: small rotation, zoom and contrast. No horizontal flip, because a flipped chest X-ray moves the heart to the wrong side.
-7. Builds the three `tf.data` datasets and checks the batch shapes and pixel range.
-
-What it produces: `notebooks/splits.csv` (one row per image with its split), the class weights, the augmentation figure, and the three ready datasets. This is the pipeline the later milestones train on.
-
-## Known limitations, stated up front
-
-- NORMAL file names carry no patient id, so the grouping is exact only for the pneumonia images. This is written into the notebook and the report rather than hidden.
-- The official Kaggle `val/` split is too small to use, so the split here is our own. Numbers from this pipeline are therefore not directly comparable with papers that use the official split.
-- The test split is built here but not looked at: it is untouched until the final evaluation.
-
-## Data and licence
-
-Dataset: Kaggle, `paultimothymooney/chest-xray-pneumonia`, licence CC BY 4.0. Original data: Kermany et al., "Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning", Cell, 2018. No image data is committed to this repository.
+## References
+1. Kermany et al., *Cell* (2018), DOI 10.1016/j.cell.2018.02.010.
+2. Kermany, Zhang, Goldbaum, Mendeley Data v2 (2018), DOI 10.17632/rscbjbr9sj.2, CC BY 4.0.
+3. Simonyan and Zisserman, VGG16; ImageNet weights via `tf.keras.applications`.
+4. AI assistance: [state where AI tools were used; the team reviewed and can explain all code].

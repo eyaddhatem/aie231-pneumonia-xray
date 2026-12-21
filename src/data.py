@@ -5,10 +5,13 @@ pipeline are added in Milestone 2 in this same module.
 """
 import hashlib
 import os
+import re
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from PIL import Image
+from sklearn.model_selection import StratifiedGroupKFold
 
 DATASET = "paultimothymooney/chest-xray-pneumonia"
 CLASSES = ["NORMAL", "PNEUMONIA"]  # label 0 = NORMAL, label 1 = PNEUMONIA (positive class)
@@ -76,25 +79,9 @@ def build_inventory(root, with_hash: bool = True) -> pd.DataFrame:
     return df
 
 
-if __name__ == "__main__":
-    import argparse
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--download", action="store_true")
-    ap.add_argument("--root", default=None)
-    a = ap.parse_args()
-    base = download() if a.download else a.root
-    root = find_data_root(base)
-    inv = build_inventory(root)
-    print(root, len(inv))
-    print(inv.groupby(["orig_split", "label_name"]).size())
-
-
 # ---------------------------------------------------------------------------
 # Milestone 2: cleaning, leak-free splitting, class weights, tf.data pipeline
 # ---------------------------------------------------------------------------
-import numpy as np
-from sklearn.model_selection import StratifiedGroupKFold
-
 IMG_SIZE = 224
 SEED = 42
 
@@ -201,3 +188,21 @@ def rebase_paths(df: pd.DataFrame, root) -> pd.DataFrame:
     df["path"] = [str(Path(root) / s / c / Path(p).name)
                   for s, c, p in zip(df[split_col], df["label_name"], df["path"])]
     return df
+
+def normal_case_id(file_name: str):
+    """Case key of a NORMAL image: 'IM-0523-0001-0002.jpeg' -> 'IM-0523'; 'NORMAL2-IM-0523-0001.jpeg' -> 'N2-0523'.
+
+    Several NORMAL images can belong to one child (same case key). Returns None for any other name.
+    """
+    m = re.match(r"^(NORMAL2-)?IM-(\d+)-", os.path.basename(str(file_name)))
+    return None if m is None else ("N2-" if m.group(1) else "IM-") + m.group(2)
+
+
+def case_leak_report(df: pd.DataFrame) -> dict:
+    """Size of the stated limitation: NORMAL case keys that appear in more than one split."""
+    d = df[df["label"] == 0].copy()
+    d["case"] = d["path"].map(normal_case_id)
+    n = d.groupby("case")["split"].nunique()
+    shared = set(n[n > 1].index)
+    return dict(normal_images=len(d), normal_cases=int(n.shape[0]), cases_in_several_splits=len(shared),
+                images_in_shared_cases=int(d["case"].isin(shared).sum()), shared=shared)
