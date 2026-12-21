@@ -1,0 +1,45 @@
+﻿AIE231 pneumonia X-ray classifier - final presentation: speaker notes
+10-minute pitch, every member speaks. Fill in names and the [placeholders] before presenting.
+
+Slide 1 - Finding pneumonia on chest X-rays, and being honest about where it fails
+Speaker: Tech Lead. (0:00–0:30) Introduce the team and the one-line goal: a screening aid that reads a chest X-ray and says NORMAL or PNEUMONIA. Say upfront that this is a course project, not a medical device. Each member presents their own work package; the order follows the pipeline.
+
+Slide 2 - A missed pneumonia costs more than a false alarm
+Speaker: Tech Lead (roles 1 and 3 merged in a team of five). (0:30–1:15) The error costs decide the metric. Point at the 0.730: the majority answer already looks good on accuracy, which is why accuracy alone is misleading on 2.7:1 data. We pick recall on pneumonia as primary and always read it with recall on normal so we cannot win by flagging everyone.
+
+Slide 3 - Real, messy data: imbalanced, duplicated, every size
+Speaker: Data Engineer. (1:15–2:15) Three kinds of mess, each tied to a decision: imbalance leads to class weights, duplicates to hash cleaning, a tiny and leaky official split to our own grouped split. Image sizes vary widely, so everything is resized to 224×224. Limitation we state openly: NORMAL file names carry no patient id, so normal images are grouped per image; Milestone 4b measures how much that matters.
+
+Slide 4 - The test set is opened once, at the end
+Speaker: Data Engineer. (2:15–2:45) Walk the six steps. Stress that the same make_dataset function feeds training, validation, test and the demo, so there is no duplicated preprocessing. The split of Milestone 4 into 4a and 4b is the structural guarantee of test-set discipline.
+
+Slide 5 - The bar every neural network has to clear
+Speaker: Baseline and Analysis Engineer (Tech Lead in a team of five). (2:45–3:30) Baselines come before any deep model. The trivial one shows why accuracy misleads; the learned ones set a high bar. Their test-set scores are computed exactly once in Milestone 4b, section 10b, after every model choice was frozen.
+
+Slide 6 - Every parameter counted by hand, every count asserted
+Speaker: Model Architect. (3:30–4:30) One hand count as an example: Conv1 is 3×3×3×16 + 16 = 448. Each model’s layer table stops the notebook if any layer differs from model.summary(). Model C’s count is also a regression test: an earlier version set base.trainable = True after the per-layer flags and silently trained all 14.7 million weights. The assert now catches that.
+
+Slide 7 - Most gaps are inside seed noise, so we say so
+Speaker: Experimentation Engineer. (4:30–5:30) Read the table honestly: the four VGG16 settings differ by less than the seed gap, so we do not pretend one is clearly best. The collapsed CNN row shows why recall on normal must always be read. Before presenting, run Milestone 4a section 8b and replace the orange placeholder with the optimizer, learning-rate, batch-size and width results from studies_val.csv.
+
+Slide 8 - Only pretraining and fine-tuning clearly matter
+Speaker: Model Architect (architecture and regularization ablations) with the Data Engineer (augmentation and class weights). (5:30–6:30) Each row changes one thing. Rows inside the seed gap are reported as “no measurable effect”, not as wins. Note for the defence: rerun the no-pretraining row if the experiment log shows it came from the earlier builder that kept Dropout active at prediction time.
+
+Slide 9 - Threshold 0.15 finds 97 % of pneumonia cases
+Speaker: Tech Lead (owns the 3-seed final results). (6:30–7:30) The threshold was fixed on validation before the test set was opened; the test numbers chose nothing. Read the trade aloud: about 33 fewer missed cases for about 13 more false alarms. Quote single-model means and the ensemble separately. Before presenting, run Milestone 4b section 10b and say the baselines’ test macro-F1 in one sentence.
+
+Slide 10 - Viral pneumonia is missed over three times as often
+Speaker: Evaluation and Deployment Engineer. (7:30–8:15) Show the two image grids from section 11 if time allows: 10 missed pneumonia, 10 false alarms. Keep cause and evidence apart: the viral gap is statistically unlikely to be chance, the reason is still a hypothesis. Calibration means the score ranks images well but should not be read as a probability of disease.
+
+Slide 11 - Raw file in, probability and decision out
+Speaker: Evaluation and Deployment Engineer. (8:15–9:00) Play the 20-second demo video: upload an X-ray, show a correct case, then a failure case and say why it failed. Mention that the measured latency includes reading and resizing the file. Replace the orange placeholder with the median time printed by Milestone 5a.
+
+Slide 12 - Beyond the spec, in its own notebook
+Speaker: Experimentation Engineer. (9:00–9:30) Say clearly that the bonus is separate: it never touches the test set and changes no reported result. Before presenting, run the Bonus notebook and replace the placeholders with the smallest TFLite variant that keeps 99 % of decisions (size and CPU milliseconds) and the Space URL if you published it.
+
+Slide 13 - What this model cannot claim
+Speaker: Tech Lead. (9:30–9:50) Keep this short and plain. The two caught bugs are the best evidence that the asserts and unit tests were worth writing.
+
+Slide 14 - Five members, five work packages, one pipeline
+Speaker: Tech Lead. (9:50–10:00) Fill in the names to match the contribution table in the report. Then open for questions.
+
