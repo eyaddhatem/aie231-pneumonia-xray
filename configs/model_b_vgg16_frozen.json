@@ -1,0 +1,14 @@
+{
+  "experiment": "Model B: VGG16 ImageNet, frozen base, new head (notebook M3)",
+  "model": "vgg16_frozen",
+  "dropout": 0.3,
+  "optimizer": "adam",
+  "lr": 0.001,
+  "batch_size": 32,
+  "max_epochs": 8,
+  "early_stopping_patience": 3,
+  "class_weights": true,
+  "augmentation": "rotation 0.04, zoom 0.1, contrast 0.15",
+  "seed": 42,
+  "trainable_params": 513
+}

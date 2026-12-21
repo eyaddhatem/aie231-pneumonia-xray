@@ -1,0 +1,20 @@
+{
+  "experiment": "Tuning (notebook M4a section 8): VGG16 fine-tuning lr x dropout, validation only",
+  "head_epochs": 3,
+  "head_lr": 0.001,
+  "ft_epochs": 8,
+  "early_stopping_patience": 2,
+  "grid": {
+    "ft_lr": [
+      1e-05,
+      3e-05
+    ],
+    "dropout": [
+      0.3,
+      0.5
+    ]
+  },
+  "seed": 42,
+  "selection": "best validation AUC",
+  "results": "experiments/tuning_val.csv"
+}

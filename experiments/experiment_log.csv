@@ -1,0 +1,4 @@
+run_id,date,author,model,hyperparams,seed,train_time_s,params,split,train_loss,val_loss,accuracy,recall_pneumonia,recall_normal,precision_pneumonia,f1_pneumonia,macro_f1,auc,notes
+R001,2026-12-21 22:01,team,baseline_majority,{'features': '64x64 grey'},42,0.0,0,val,,,0.7299,1.0,0.0,0.7299,0.8439,0.4219,nan,src.baselines
+R002,2026-12-21 22:01,team,baseline_logreg,{'features': '64x64 grey'},42,5.8,4097,val,,,0.9483,0.9654,0.9021,0.9638,0.9646,0.9343,0.9842,src.baselines
+R003,2026-12-21 22:01,team,baseline_mlp_1hidden,{'features': '64x64 grey'},42,41.9,262273,val,,,0.9529,0.9685,0.9106,0.967,0.9677,0.9402,0.9871,src.baselines
