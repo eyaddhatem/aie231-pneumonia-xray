@@ -1,8 +1,11 @@
-# Pinned for Colab (Python 3.9 to 3.12). Check with `pip freeze` on Colab and update the pins you actually ran.
-tensorflow==2.17.0
-numpy==1.26.4
-pandas==2.2.2
-scikit-learn==1.5.2
-matplotlib==3.8.4
-Pillow==10.4.0
-kagglehub==0.3.4
+# Pinned project environment (Colab / Linux, Python 3.12; CPU works for tests and the demo).
+tensorflow==2.21.0
+numpy==2.1.3
+pandas==2.3.3
+scikit-learn==1.7.2
+matplotlib==3.10.7
+pillow==11.3.0
+scipy==1.18.1
+kagglehub==1.0.3
+gradio==6.34.0
+pytest==9.2.0
